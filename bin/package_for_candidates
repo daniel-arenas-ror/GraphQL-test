@@ -1,0 +1,61 @@
+#!/bin/bash
+
+# Script to package the assessment for distribution to candidates
+# This excludes evaluator-only files
+
+echo "=================================================="
+echo "PACKAGING BACKEND ASSESSMENT FOR CANDIDATES"
+echo "=================================================="
+echo ""
+
+# Set output filename with timestamp
+TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+OUTPUT_FILE="backend-assessment-${TIMESTAMP}.zip"
+
+echo "1. Creating zip archive (excluding evaluator files)..."
+
+# Create zip excluding evaluator files and unnecessary directories
+zip -r "$OUTPUT_FILE" . \
+  -x "*.git*" \
+  -x "*log/*" \
+  -x "*tmp/*" \
+  -x "*.env" \
+  -x "*config/master.key" \
+  -x "*node_modules/*" \
+  -x "*coverage/*" \
+  -x "*.DS_Store" \
+  -x "*EVALUATOR_GUIDE.md" \
+  -x "*SETUP_CHECKLIST.md" \
+  -x "*backend-assessment-*.zip" \
+  -q
+
+echo ""
+echo "=================================================="
+echo "✓ Package created successfully!"
+echo "=================================================="
+echo ""
+echo "Output file: $OUTPUT_FILE"
+echo "Size: $(ls -lh "$OUTPUT_FILE" | awk '{print $5}')"
+echo ""
+echo "Files included:"
+echo "  ✓ README.md (candidate instructions)"
+echo "  ✓ QUICKSTART.md"
+echo "  ✓ GETTING_STARTED.md"
+echo "  ✓ PROJECT_SUMMARY.md"
+echo "  ✓ DOCS_INDEX.md"
+echo "  ✓ All application code"
+echo "  ✓ Docker setup"
+echo "  ✓ Tests and factories"
+echo "  ✓ Seed data"
+echo ""
+echo "Files excluded (evaluator-only):"
+echo "  ✗ EVALUATOR_GUIDE.md"
+echo "  ✗ SETUP_CHECKLIST.md"
+echo "  ✗ .git directory"
+echo "  ✗ log and tmp directories"
+echo ""
+echo "To verify contents:"
+echo "  unzip -l $OUTPUT_FILE | less"
+echo ""
+echo "Ready to distribute to candidates!"
+echo ""
