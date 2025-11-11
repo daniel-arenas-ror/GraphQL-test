@@ -15,8 +15,4 @@ class Purchase
   validates :customer_name, presence: true
   validates :quantity, presence: true, numericality: { greater_than: 0 }
   validates :total_price, presence: true, numericality: { greater_than: 0 }
-
-  # TODO: Candidates should implement purchase logic with race condition handling
-  # Consider: How to ensure atomic ticket availability updates?
-  # Consider: What happens when multiple users buy tickets simultaneously?
 end

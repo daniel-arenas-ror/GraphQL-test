@@ -24,7 +24,4 @@ class Event
   validates :total_tickets, presence: true, numericality: { greater_than: 0 }
   validates :available_tickets, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :price, presence: true, numericality: { greater_than: 0 }
-
-  # TODO: Candidates should add indexes for performance
-  # Consider which fields need indexing for efficient queries
 end

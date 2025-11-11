@@ -6,7 +6,8 @@ Welcome! This is a technical assessment designed to evaluate your backend develo
 
 **Time Limit:** 1 hour
 **Tech Stack:** Ruby on Rails, MongoDB (Mongoid), GraphQL
-**AI Tools:** You may use AI assistance (ChatGPT, GitHub Copilot, etc.)
+**AI Tools:** You SHOULD use AI assistance, claude code or whatever tool you prefer. 
+We want to see how you leverage AI effectively in your workflow. 
 
 ---
 
@@ -24,6 +25,7 @@ Welcome! This is a technical assessment designed to evaluate your backend develo
 - ✅ **Don't edit the recording** - Keep all mistakes, bugs, and problem-solving
 
 **What we want to see:**
+- How you leverage AI tools in real-time.
 - How you actually work on a daily basis
 - Your thinking process when facing problems
 - How you use documentation, Google, AI tools
@@ -31,19 +33,12 @@ Welcome! This is a technical assessment designed to evaluate your backend develo
 - Your real decision-making process
 - How you handle uncertainty and mistakes
 
-**What we DON'T want:**
-- A perfect, polished performance
-- Edited recordings or restarts
-- Pretending you know everything
-- A "performance" instead of real work
-
-**Remember:** We evaluate your PROCESS, not just the final code. Showing how you think and work is more valuable than perfect code.
-
 ---
 
 ## What We're Evaluating
 
 Based on your recording and code, we want to see:
+- Your AI tool usage and integration into your workflow
 - Your thought process and problem-solving approach
 - How you handle scalability concerns
 - Your understanding of race conditions and data consistency
