@@ -37,9 +37,7 @@ module Types
     end
 
     def events(filters: {}, limit: 20, offset: 0)
-      # TODO: Implement filtering logic here
-      # Consider performance implications with large datasets
-      raise NotImplementedError, "Candidates should implement this query"
+      ::Filter::EventFilter.new.call(filters, limit: limit, offset: offset)
     end
 
     # ============================================================
