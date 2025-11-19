@@ -24,4 +24,6 @@ class Event
   validates :total_tickets, presence: true, numericality: { greater_than: 0 }
   validates :available_tickets, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :price, presence: true, numericality: { greater_than: 0 }
+
+  index({ city: 1, category: 1 }, { background: true })
 end
