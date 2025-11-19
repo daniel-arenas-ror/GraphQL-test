@@ -74,9 +74,68 @@ RSpec.describe 'Events Query', type: :request do
       expect(data.first['city']).to eq(city_filter)
     end
 
+    context 'filter by date range' do
+      before do
+        create(:event, date: Date.current - 5.days)
+        create(:event, date: Date.current)
+        create(:event, date: Date.current + 5.days)
+      end
+
+
+      it 'return 2 events' do
+        query = <<~GQL
+          query {
+            events(filters: { dateFrom: "#{(Date.current - 6.days).iso8601}" }) {
+              id
+              date
+            }
+          }
+        GQL
+
+        post '/graphql', params: { query: query }
+        json = JSON.parse(response.body)
+        data = json['data']['events']
+
+        expect(data.length).to eq(2)
+      end
+
+      it 'return 3 events large date range' do
+        query = <<~GQL
+          query {
+            events(filters: { dateFrom: "#{(Date.current - 6.days).iso8601}", dateTo: "#{(Date.current + 6.days).iso8601}" }) {
+              id
+              date
+            }
+          }
+        GQL
+
+        post '/graphql', params: { query: query }
+        json = JSON.parse(response.body)
+        data = json['data']['events']
+
+        expect(data.length).to eq(3)
+      end
+
+      it 'return 3 events without date range' do
+        query = <<~GQL
+          query {
+            events(filters:{}) {
+              id
+              date
+            }
+          }
+        GQL
+
+        post '/graphql', params: { query: query }
+        json = JSON.parse(response.body)
+        data = json['data']['events']
+
+        expect(data.length).to eq(3)
+      end
+    end
+
     # TODO: Candidates should add more tests:
     # - Test pagination
-    # - Test date range filtering
     # - Test performance with large datasets
   end
 end
