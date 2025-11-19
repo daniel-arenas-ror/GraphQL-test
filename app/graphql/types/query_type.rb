@@ -55,9 +55,7 @@ module Types
     end
 
     def popular_events(limit: 10, days: 7)
-      # TODO: Implement popularity ranking logic here
-      # This is the most complex feature - think about performance!
-      raise NotImplementedError, "Candidates should implement this query"
+      Event.ranked_by_time_series_counter(days: days, limit: limit)
     end
   end
 end

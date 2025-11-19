@@ -9,6 +9,7 @@ module Types
     field :category, String, null: false
     field :total_tickets, Integer, null: false
     field :available_tickets, Integer, null: false
+    field :tickets_sold_count, Integer, null: false
     field :price, Float, null: false
     field :created_at, GraphQL::Types::ISO8601DateTime, null: false
     field :updated_at, GraphQL::Types::ISO8601DateTime, null: false

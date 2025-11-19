@@ -31,6 +31,7 @@ module Mutations
       event = Event.find_by(id: event_id)
 
       return handle_error("Quantity must be greater than 0") if quantity <= 0
+      today_key = Date.today.strftime("%Y-%m-%d")
 
       update_result = Event.collection.find(
         { 
@@ -42,7 +43,11 @@ module Mutations
         # UPDATE OPERATION:
         { 
           # Atomically decrement the available_tickets field
-          '$inc' => { available_tickets: -quantity }
+          '$inc' => {
+            available_tickets: -quantity,
+            tickets_sold_count: quantity,
+            "daily_sales_counts.#{today_key}" => quantity,
+          }
         }
       )
 
