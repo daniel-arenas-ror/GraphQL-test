@@ -11,10 +11,12 @@ RSpec.describe 'PurchaseTickets Mutation', type: :request do
       mutation = <<~GQL
         mutation {
           purchaseTickets(
-            eventId: "#{event.id}",
-            customerEmail: "test@example.com",
-            customerName: "John Doe",
-            quantity: 2
+            input:{
+              eventId: "#{event.id}",
+              customerEmail: "test@example.com",
+              customerName: "John Doe",
+              quantity: 2
+        } 
           ) {
             purchase {
               id
@@ -28,7 +30,6 @@ RSpec.describe 'PurchaseTickets Mutation', type: :request do
 
       post '/graphql', params: { query: mutation }
 
-      p " response.body #{response.body} "
       json = JSON.parse(response.body)
       data = json['data']['purchaseTickets']
 
@@ -45,10 +46,12 @@ RSpec.describe 'PurchaseTickets Mutation', type: :request do
       mutation = <<~GQL
         mutation {
           purchaseTickets(
-            eventId: "#{event.id}",
-            customerEmail: "test@example.com",
-            customerName: "John Doe",
-            quantity: 101
+            input:{
+              eventId: "#{event.id}",
+              customerEmail: "test@example.com",
+              customerName: "John Doe",
+              quantity: 101
+            }
           ) {
             purchase {
               id
@@ -64,6 +67,35 @@ RSpec.describe 'PurchaseTickets Mutation', type: :request do
       data = json['data']['purchaseTickets']
 
       expect(data['errors']).not_to be_empty
+      expect(data['purchase']).to be_nil
+    end
+
+    it 'returns error with invalid event id' do
+      mutation = <<~GQL
+        mutation {
+          purchaseTickets(
+            input:{
+              eventId: "INVALID_EVENT_ID",
+              customerEmail: "test@example.com",
+              customerName: "John Doe",
+              quantity: 101
+            }
+          ) {
+            purchase {
+              id
+            }
+            errors
+          }
+        }
+      GQL
+
+      post '/graphql', params: { query: mutation }
+
+      json = JSON.parse(response.body)
+      data = json['data']['purchaseTickets']
+
+      expect(data['errors']).not_to be_empty
+      expect(data['errors'].first).to eq("Event not found")
       expect(data['purchase']).to be_nil
     end
 

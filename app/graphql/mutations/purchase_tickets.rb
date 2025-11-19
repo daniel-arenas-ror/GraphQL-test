@@ -30,7 +30,6 @@ module Mutations
     def resolve(event_id:, customer_email:, customer_name:, quantity:)
       event = Event.find_by(id: event_id)
 
-      return handle_error("Event not found") unless event
       return handle_error("Quantity must be greater than 0") if quantity <= 0
 
       update_result = Event.collection.find(
@@ -63,7 +62,9 @@ module Mutations
       else
         handle_error("Not enough available tickets for this purchase.")
       end
-    rescue ActiveRecord::RecordInvalid, Mongoid::Errors::Validations => e
+    rescue Mongoid::Errors::DocumentNotFound => e
+      handle_error("Event not found")
+    rescue Mongoid::Errors::Validations => e
       # Catch validation errors from the Purchase creation
       handle_error(e.message)
     rescue => e
