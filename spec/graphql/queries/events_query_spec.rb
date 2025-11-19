@@ -5,7 +5,7 @@ RSpec.describe 'Events Query', type: :request do
     # TODO: This test will fail until candidates implement the query
     # This is intentional - it shows candidates what they need to implement
 
-    xit 'returns a list of events' do
+    it 'returns a list of events' do
       # Create test data
       create_list(:event, 5)
 
@@ -28,7 +28,7 @@ RSpec.describe 'Events Query', type: :request do
       expect(data.length).to eq(5)
     end
 
-    xit 'filters events by category' do
+    it 'filters events by category' do
       create(:event, category: 'concert')
       create(:event, category: 'sports')
 
@@ -50,10 +50,33 @@ RSpec.describe 'Events Query', type: :request do
       expect(data.first['category']).to eq('concert')
     end
 
+    it 'filters events by city' do
+      city_filter = 'New York'
+      create(:event, city: city_filter)
+      create(:event, city: 'London')
+      create(:event, city: 'Paris')
+
+      query = <<~GQL
+        query {
+          events(filters: { city: "#{city_filter}" }) {
+            id
+            city
+          }
+        }
+      GQL
+
+      post '/graphql', params: { query: query }
+
+      json = JSON.parse(response.body)
+      data = json['data']['events']
+
+      expect(data.length).to eq(1)
+      expect(data.first['city']).to eq(city_filter)
+    end
+
     # TODO: Candidates should add more tests:
     # - Test pagination
     # - Test date range filtering
-    # - Test city filtering
     # - Test performance with large datasets
   end
 end
