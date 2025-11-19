@@ -151,8 +151,6 @@ RSpec.describe 'Events Query', type: :request do
 
         expect(response).to have_http_status(:ok)
 
-        p "end_time - start_time"
-        p end_time - start_time
         expect(end_time - start_time).to be < 0.1
       end
     end
