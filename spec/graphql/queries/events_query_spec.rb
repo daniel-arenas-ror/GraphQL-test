@@ -134,8 +134,30 @@ RSpec.describe 'Events Query', type: :request do
       end
     end
 
+    context 'with a large dataset' do
+      it 'performs well' do
+        create_list(:event, 1100, category: 'concert')
+        query = <<~GQL
+          query {
+            events(filters: { category: "concert" }, limit: 100, offset: 1000) {
+              id
+            }
+          }
+        GQL
+
+        start_time = Time.now
+        post '/graphql', params: { query: query }
+        end_time = Time.now
+
+        expect(response).to have_http_status(:ok)
+
+        p "end_time - start_time"
+        p end_time - start_time
+        expect(end_time - start_time).to be < 0.1
+      end
+    end
+
     # TODO: Candidates should add more tests:
     # - Test pagination
-    # - Test performance with large datasets
   end
 end
