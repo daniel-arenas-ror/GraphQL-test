@@ -99,14 +99,102 @@ RSpec.describe 'PurchaseTickets Mutation', type: :request do
       expect(data['purchase']).to be_nil
     end
 
-    # TODO: Candidates MUST add this critical test:
-    # Test concurrent purchases (race condition)
-    # Hint: Use threads to simulate multiple simultaneous purchases
-    # This is the MOST IMPORTANT test for this feature!
-    xit 'handles concurrent purchases correctly' do
-      # Create threads that simultaneously try to purchase tickets
-      # Verify that no overbooking occurs
-      # This tests the race condition handling
+    context 'concurrency' do
+      it 'handles concurrent purchases correctly' do
+        event = create(:event, available_tickets: 1)
+        
+        barrier = Concurrent::CyclicBarrier.new(2)
+        
+        results = []
+        
+        t1 = Thread.new do
+          barrier.wait
+          post '/graphql', params: {
+            query: purchase_tickets_mutation(event.id, 1, 'user1@example.com')
+          }
+          results << JSON.parse(response.body)
+        end
+        
+        t2 = Thread.new do
+          barrier.wait
+          post '/graphql', params: {
+            query: purchase_tickets_mutation(event.id, 1, 'user2@example.com')
+          }
+          results << JSON.parse(response.body)
+        end
+        
+        [t1, t2].each(&:join)
+        
+        successful_purchases = results.select { |res| res.dig('data', 'purchaseTickets', 'purchase', 'id') }
+        failed_purchases = results.select { |res| res.dig('data', 'purchaseTickets', 'errors')&.any? }
+        
+        expect(successful_purchases.size).to eq(1)
+        expect(failed_purchases.size).to eq(1)
+        expect(event.reload.available_tickets).to eq(0)
+      end
+
+      it 'handles concurrent purchases correctly with differents quantities' do
+        event = create(:event, available_tickets: 2)
+        
+        barrier = Concurrent::CyclicBarrier.new(3)
+        
+        results = []
+        
+        t1 = Thread.new do
+          barrier.wait
+          post '/graphql', params: {
+            query: purchase_tickets_mutation(event.id, 1, 'user1@example.com')
+          }
+          results << JSON.parse(response.body)
+        end
+        
+        t2 = Thread.new do
+          barrier.wait
+          post '/graphql', params: {
+            query: purchase_tickets_mutation(event.id, 2, 'user2@example.com')
+          }
+          results << JSON.parse(response.body)
+        end
+
+        t3 = Thread.new do
+          barrier.wait
+          post '/graphql', params: {
+            query: purchase_tickets_mutation(event.id, 1, 'user3@example.com')
+          }
+          results << JSON.parse(response.body)
+        end
+
+        [t1, t2, t3].each(&:join)
+
+        successful_purchases = results.select { |res| res.dig('data', 'purchaseTickets', 'purchase', 'id') }
+        failed_purchases = results.select { |res| res.dig('data', 'purchaseTickets', 'errors')&.any? }
+
+        expect(successful_purchases.size).to eq(2)
+        expect(failed_purchases.size).to eq(1)
+        expect(event.reload.available_tickets).to eq(0)
+      end
+    end
+
+    private
+
+    def purchase_tickets_mutation(event_id, quantity, email)
+      <<~GQL
+        mutation {
+          purchaseTickets(
+            input:{
+              eventId: "#{event_id}",
+              customerEmail: "#{email}",
+              customerName: "Test User",
+              quantity: #{quantity}
+            }
+          ) {
+            purchase {
+              id
+            }
+            errors
+          }
+        }
+      GQL
     end
   end
 end
