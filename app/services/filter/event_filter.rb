@@ -16,8 +16,8 @@ module Filter
       end
 
       if filter[:date_from].present? || filter[:date_to].present?
-        date_from = filter[:date_from] || (Date.current - 7.days).end_of_day
-        date_to = filter[:date_to] || Date.current.beginning_of_day
+        date_from = filter[:date_from] || (Date.current - 7.days).beginning_of_day
+        date_to = filter[:date_to] || Date.current.end_of_day
 
         scope = scope.where(date: { '$gte': date_from, '$lte': date_to })
       end
