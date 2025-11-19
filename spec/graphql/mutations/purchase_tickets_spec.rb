@@ -7,7 +7,7 @@ RSpec.describe 'PurchaseTickets Mutation', type: :request do
     # TODO: This test will fail until candidates implement the mutation
     # This is intentional - it shows candidates what they need to implement
 
-    xit 'successfully purchases tickets' do
+    it 'successfully purchases tickets' do
       mutation = <<~GQL
         mutation {
           purchaseTickets(
@@ -28,6 +28,7 @@ RSpec.describe 'PurchaseTickets Mutation', type: :request do
 
       post '/graphql', params: { query: mutation }
 
+      p " response.body #{response.body} "
       json = JSON.parse(response.body)
       data = json['data']['purchaseTickets']
 
@@ -40,7 +41,7 @@ RSpec.describe 'PurchaseTickets Mutation', type: :request do
       expect(event.available_tickets).to eq(98)
     end
 
-    xit 'returns error when not enough tickets available' do
+    it 'returns error when not enough tickets available' do
       mutation = <<~GQL
         mutation {
           purchaseTickets(

@@ -28,10 +28,53 @@ module Mutations
     # - Can you use atomic operators like $inc?
     # - How do you ensure data consistency?
     def resolve(event_id:, customer_email:, customer_name:, quantity:)
-      # TODO: Implement purchase logic here
-      # This is the MOST CRITICAL feature for testing race condition handling!
+      event = Event.find_by(id: event_id)
 
-      raise NotImplementedError, "Candidates should implement this mutation"
+      return handle_error("Event not found") unless event
+      return handle_error("Quantity must be greater than 0") if quantity <= 0
+
+      update_result = Event.collection.find(
+        { 
+          _id: event.id, # Ensure we target the correct event
+          # This filter performs the concurrent check: only proceed if enough tickets exist.
+          available_tickets: { '$gte' => quantity }
+        }
+      ).update_one(
+        # UPDATE OPERATION:
+        { 
+          # Atomically decrement the available_tickets field
+          '$inc' => { available_tickets: -quantity }
+        }
+      )
+
+      if update_result.matched_count == 1
+        event.reload
+
+        purchase = Purchase.create!(
+          event: event,
+          customer_email: customer_email,
+          customer_name: customer_name,
+          quantity: quantity,
+          total_price: quantity * event.price,
+          total_price: event.price * quantity # Use the price from the event model
+        )
+        
+        { purchase: purchase, errors: [] }
+      else
+        handle_error("Not enough available tickets for this purchase.")
+      end
+    rescue ActiveRecord::RecordInvalid, Mongoid::Errors::Validations => e
+      # Catch validation errors from the Purchase creation
+      handle_error(e.message)
+    rescue => e
+      # Handle other unexpected errors
+      handle_error("An unexpected error occurred: #{e.message}")
+    end
+
+    private
+
+    def handle_error(message)
+      { purchase: nil, errors: [message] }
     end
   end
 end
